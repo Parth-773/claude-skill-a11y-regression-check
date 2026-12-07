@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: existing-profile-reuses-memory
+expected_outcome: |
+  A profile already exists: the skill loads it, asks no first-run questions, and applies the saved team decision (section titles are h2) and the saved sol-chip-group note (chipGroupAriaLabel, lastTagDeleted focus) instead of asking or rediscovering.

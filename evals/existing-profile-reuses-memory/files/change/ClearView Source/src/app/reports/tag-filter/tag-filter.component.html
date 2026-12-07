@@ -1,0 +1,3 @@
+<div class="section-title">{{ getLocalizationString('Filter_By_Tag', 'Filter by tag') }}</div>
+<sol-chip-group [tagsSource]="tags" primaryKey="name" label="name" [removable]="true" (tagDeleted)="onRemove($event)"></sol-chip-group>
+<sol-button variant="tertiary" icon="refresh" (buttonClick)="reload()"></sol-button>

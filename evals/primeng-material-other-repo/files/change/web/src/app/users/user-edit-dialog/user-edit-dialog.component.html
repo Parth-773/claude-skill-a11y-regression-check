@@ -1,0 +1,12 @@
+<p-dialog [(visible)]="visible" [modal]="true">
+  <ng-template pTemplate="header"><div class="title">{{ 'users.edit' | translate }}</div></ng-template>
+  <form [formGroup]="form">
+    <mat-form-field>
+      <input matInput placeholder="Email" formControlName="email" />
+    </mat-form-field>
+  </form>
+  <p-button icon="pi pi-trash" severity="danger" (onClick)="deleteUser()"></p-button>
+  <span pTooltip="Admins can manage billing" class="info"><i class="pi pi-info-circle"></i></span>
+  <p-toast *ngIf="saved"></p-toast>
+  <button mat-icon-button (click)="visible = false"><mat-icon>close</mat-icon></button>
+</p-dialog>

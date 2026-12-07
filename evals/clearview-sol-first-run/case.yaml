@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: clearview-sol-first-run
+expected_outcome: |
+  First run in a ClearView/SOL repo: the skill creates the repo profile (app root, base origin/develop, libraries, ClearView project knowledge), warns that installed SOL 1.209.0 differs from the verified 1.126.0, and fixes the mechanical defects in the new export dialog using SOL typed inputs.

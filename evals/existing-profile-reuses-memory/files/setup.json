@@ -1,0 +1,31 @@
+{
+  "baseBranch": "develop",
+  "appRoot": "ClearView Source",
+  "profile": {
+    "base": "develop",
+    "project": {
+      "knowledge": "references/projects/clearview-source.md",
+      "localization": {
+        "helper": "getLocalizationString(key, default)",
+        "stringFiles": "ClearView WebPortal/App_Data/*.language",
+        "addKeys": "ask-once"
+      },
+      "srOnlyClass": "local .sr-only per component",
+      "focusStyles": "app/wallboards/cxone-wallboards/_accessibility-mixins.scss",
+      "announcer": "@angular/cdk/a11y LiveAnnouncer",
+      "sharedA11yHelpers": [],
+      "precedents": [],
+      "notes": [
+        "Team decision 2026-11: section titles inside report panels are h2; page titles are h1."
+      ]
+    },
+    "libraryNotes": {
+      "@niceltd/sol-angular": {
+        "notes": [
+          "sol-chip-group (1.209.0): group name via [chipGroupAriaLabel]; when the last chip is deleted (lastTagDeleted) focus is lost - move it to the next control yourself (checked typings)"
+        ],
+        "notesVerifiedFor": "1.209.0"
+      }
+    }
+  }
+}

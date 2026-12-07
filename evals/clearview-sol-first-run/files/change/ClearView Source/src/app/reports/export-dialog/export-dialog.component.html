@@ -1,0 +1,15 @@
+<sol-modal>
+  <sol-modal-header><div class="headerTitle">{{ getLocalizationString('Export_Report', 'Export report') }}</div></sol-modal-header>
+  <sol-modal-body>
+    <sol-text-input placeholder="File name" [(ngModel)]="fileName"></sol-text-input>
+    <sol-dropdown [options]="formats" optionsLabel="name" optionsValue="id" [(selection)]="format"></sol-dropdown>
+    @if (exporting) {
+      <div role="status" aria-live="polite">{{ progressText }}</div>
+    }
+    <div class="recipient-row" *ngFor="let r of recipients">
+      <span>{{ r.name }}</span>
+      <sol-button variant="tertiary" icon="delete" (buttonClick)="remove(r)"></sol-button>
+    </div>
+    <span class="hint" tabindex="0">{{ getLocalizationString('Export_Hint', 'Exports can take a minute') }}</span>
+  </sol-modal-body>
+</sol-modal>

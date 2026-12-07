@@ -1,0 +1,1 @@
+{ "version": 1, "projects": { "user-admin": { "projectType": "application", "root": "", "sourceRoot": "src", "prefix": "ua" } } }

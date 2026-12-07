@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: primeng-material-other-repo
+expected_outcome: |
+  In a non-ClearView repo with PrimeNG and Angular Material the skill does not stop; it profiles the repo (app root web, base origin/main), looks up the PrimeNG/Material components in the installed typings and fixes defects with each library's own inputs, using the repo's translate pipe for new strings and never SOL syntax.
