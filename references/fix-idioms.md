@@ -23,7 +23,11 @@ Before using any recipe on a library component, confirm the input exists (SKILL.
 [I8 keyboard](#i8-keyboard-operability-of-custom-elements) · [I9 lists](#i9-lists-listboxes-states) ·
 [I10 grids](#i10-grids-ag-grid-through-sol-grid) · [I11 charts](#i11-charts) ·
 [I12 CSS](#i12-css-contrast-focus-ring-reflow-text-spacing) · [I13 localization](#i13-localization-of-a11y-strings) ·
-[I14 built-ins](#i14-prefer-the-librarys-built-in-over-hand-rolling)
+[I14 built-ins](#i14-prefer-the-librarys-built-in-over-hand-rolling) ·
+[I15 radio groups](#i15-custom-single-select-widgets-as-native-radio-groups) ·
+[I16 naming on generic](#i16-no-naming-attribute-on-a-generic-role-element) ·
+[I17 host tabindex](#i17-no-tabindex-on-a-library-host-that-wraps-a-focusable-control) ·
+[Legacy SOL 16.x](#legacy-niceltdsol-16x-seen-in-practice-not-verified-against-typings)
 
 ---
 
@@ -42,6 +46,18 @@ Before using any recipe on a library component, confirm the input exists (SKILL.
 - Row-specific names (per-row edit / more-actions / toggle), see
   `app/cxone/admin/cxone-etl-data-feed/actions-cell/data-feed-actions-cell-renderer.component.ts`:
   `getLocalizationString('Action_Menu_For', 'Action menu for {0}').replace('{0}', feedName)`.
+  Repeated form rows (every row has "URL", "Delete"): suffix the row number or the row's own value
+  to **every** control's name, keep the shared text first (I13 label in name), and make the ids
+  row-scoped too (I2).
+- Hand-added `role`, state (`[attr.aria-checked]`) or `[attr.aria-label]` on a library host that
+  renders its own native control (checkbox, button) exposes the control twice: read twice by JAWS,
+  and ARC flags a focusable element inside a role with presentational children. **FIX:** remove
+  the host role and state, pass the name through the typed input (`[ariaLabel]`).
+- Visible `[label]` plus an `[ariaLabel]` with the same text on one field: the field was read twice
+  by JAWS. Keep `[label]`, drop `[ariaLabel]`. **FLAG** (mechanism not confirmed; seen at legacy
+  16.x, see the legacy section).
+- A typed name input is only right if the component forwards it to an element whose role allows a
+  name. If it lands on a generic host, remove it or name a role-bearing element instead (I16).
 - Visible label wiring through wrappers: thread `@Input() label` through the wrapper (see
   `app/reusables/interval-selector/interval-selector.component.html`) instead of putting
   `aria-labelledby` on the wrapper host. Help text: `[labelHelpText]` (SOL renders an accessible
@@ -67,6 +83,9 @@ Before using any recipe on a library component, confirm the input exists (SKILL.
 - Placeholder-only fields: add a visible instruction element and
   `[aria-describedby]="'emailInputInstructions'"` plus a real `[ariaLabel]`
   (`app/cxone/admin/cxone-objectives/cxone-objectives.component.html`).
+  A placeholder added as the only visible hint ("Select a date") names the action, not the
+  expected format, and disappears once the user types. When a format must be shown, **FLAG** and
+  prefer persistent hint text linked with describedby.
 - `sol-dropdown` selected state: the object bound to `selection`/`ngModel` must carry the key named
   in `[optionsValue]`; see `uniqueDropdownId` in
   `app/dashboard/cxone-dashboard/dashboard-header/dashboard-header.component.ts`.
@@ -83,6 +102,7 @@ public readonly searchInputId = `metric-selector-search-${MetricSelectorComponen
 which scopes lookups to the component's own element.)
 
 - `[id]` / `[checkboxId]` / `[toggleId]` bound, never static strings, on anything repeatable.
+  Example: `id="delete-btn"` inside an `*ngFor` row becomes `[id]="'delete-btn-' + i"`.
 - The disambiguating value must be genuinely unique: items that are not saved yet often share an
   id of `0` - use the list index or a `?? 'new'` fallback. In ag-Grid renderers use
   `params.node.rowIndex` and verify it is defined (a wrong property produced the literal id
@@ -179,6 +199,9 @@ Three accepted forms; choose by what the element is.
 - First focus: SOL focuses the first focusable element. If a help icon or tooltip trigger is now
   first, it fires on open. Use `[manageInitialFocus]="false"` and focus the header/search in
   `dialogRef.afterOpened()` (`app/cxone/admin/cxone-manage-metrics/manage-metrics-recalculation-modal/`).
+- Escape closes nothing on a library dialog: look up the dialog's escape input in the library
+  file for the installed version. A legacy 16.x workaround is in the legacy section; **FLAG**, do
+  not copy it without checking the versions.
 - Closing: `solModalService.close()` closes only the most recently opened dialog; capture your
   own `dialogRef` when dialogs can stack. Restore focus to the opener only if it is still in the
   DOM: `restoreFocus: trigger?.isConnected ? trigger : true` (pattern in
@@ -231,9 +254,18 @@ when the opener is gone or the library does not do it (verify in the library fil
 
 ## I8. Keyboard operability of custom elements
 
-- Prefer a native `<button>`/`<a>`. If you must keep a non-native element: `role="button"
+- Prefer a native `<button>`/`<a>`. If you must keep a non-native element (a plain `div`/`span`
+  you own, not a library host that already wraps a focusable control, see I17): `role="button"
   tabindex="0"`, handle **Enter and Space** (`$event.preventDefault()` on Space), and put the
   handlers on the focusable element itself.
+- Positive `tabindex` (`1` and up), on any element: delete it (**FIX**; search `tabindex="[1-9]`).
+  Focus then follows DOM order, so check DOM order matches visual order (last bullet).
+- Clickable library icon with only `(click)` / `(keydown.enter)` on its host: mouse only. **FLAG**
+  with two shipped outcomes: the icon's own activation input plus a name, where the installed
+  version has one (renders a real button); or an icon-only library button
+  (`<sol-button variant="tertiary" [icon] [ariaLabel]>`). Prefer the button when voice control
+  must target it: an icon with an activation input was not found by Dragon. A `(keydown.enter)`
+  next to `(click)` on a button is redundant (Enter already clicks) and may fire twice.
 - Rows that are buttons and contain a nested control: ignore events from the nested control
   (`event.target.closest('.trash-icon')` in
   `app/cxone/admin/cxone-etl-reporting-set/components/cxone-reporting-set-flow-builder/cxone-reporting-set-flow-builder.component.ts`).
@@ -241,7 +273,9 @@ when the opener is gone or the library does not do it (verify in the library fil
   `stopPropagation()` (`onKeyboardActivate` in
   `app/wallboards/cxone-wallboards/reusables/cxone-widget-toolbar/`).
 - Many items in one container -> one tab stop: `role="toolbar"` + roving tabindex
-  (`[attr.tabindex]="i === activeIndex ? 0 : -1"`) with Arrow/Home/End.
+  (`[attr.tabindex]="i === activeIndex ? 0 : -1"`) with Arrow/Home/End. Radio group variant: the
+  checked option gets 0 (the first when none is checked), the rest -1; Arrow keys wrap, Home/End
+  jump, and focus moves with the selection (full recipe I15).
 - Embedded widgets that are tab stops themselves (ag-Grid roots have `tabindex=0`): gate them with
   `[attr.inert]="reachable ? null : ''"` until the user enters the tile
   (`isWidgetTileContentReachable` in `app/wallboards/cxone-wallboards/reusables/cxone-custom-slide-canvas/cxone-custom-slide-canvas.component.html`).
@@ -262,6 +296,9 @@ when the opener is gone or the library does not do it (verify in the library fil
 
 - Native `<ul>/<li>`; `role="list"`/`listitem` wrappers need layout CSS to keep a multi-column
   look. Do not put `role="group"` on a list (it replaces the native "N of M" announcement).
+- A typed bullet prefix in each item ("- "): wrap it in `<span aria-hidden="true">` so the item
+  text is the only content. A hand-added `role="list"` wrapper must not render when the list is
+  empty (a list role needs list items): gate it, `*ngIf="items?.length > 0"`.
 - A manual "N of M" in an `aria-label` duplicates what the list role already announces: prefer
   the native list and verify with JAWS.
 - Single-select list as listbox (`app/reusables/metric-selector/metric-selector.component.html`):
@@ -297,6 +334,10 @@ Shared building blocks live in `app/reusables/services/ag-grid-helper.service.ts
   control. Leave `tabToNextCell` alone on grids with ordinary focusable cells. `sol-grid` forces
   `suppressCellFocus: false`, `ensureDomOrder: true`, `suppressColumnVirtualisation: true` and
   supplies its own Tab-into-cell handler; a colDef-level `suppressKeyboardEvent` replaces it.
+  Tab stopping on every non-sortable header: the header Tab callback can return the next header
+  whose colDef is not `sortable: false` (forward past the last goes to the first body cell,
+  backward from the first leaves the grid), plus a `focusin` guard on `.ag-header` for headers
+  reached another way. **FLAG**: check the fix does not switch sorting on as a side effect.
 - **Sorting:** use `sol-grid`'s native header; to restyle the sort arrows set `icons:
   { sortAscending, sortDescending }` rather than registering a custom `agColumnHeader`. If a
   custom header is unavoidable, reuse `CxoneColumnHeaderRendererComponent`
@@ -335,7 +376,9 @@ Shared building blocks live in `app/reusables/services/ag-grid-helper.service.ts
   its fix is shared mixins: see the project file. Where the project has focus mixins, use them;
   otherwise write a `:focus-visible` rule with at least 3:1 contrast. A ring clipped by an
   `overflow:hidden` parent needs padding on that parent. On transformed tiles use an `::after`
-  overlay (judgment).
+  overlay (judgment). Inside an ag-Grid cell (cells clip overflow, so parent padding is not an
+  option): make the control shorter than the row (`height: var(--sol-size-control-md)`) and draw
+  the ring inside it with a negative `outline-offset`, scoped by a class.
 - **Colour tokens** (never new hex values): use the design system's CSS custom properties (SOL
   `--sol-color-*`, Material `--mat-sys-*`/`--mdc-*`, PrimeNG design tokens) or the project's SCSS
   tokens. Known failing legacy values are in the project file. Targets: 4.5:1 text, 3:1 non-text
@@ -345,7 +388,9 @@ Shared building blocks live in `app/reusables/services/ag-grid-helper.service.ts
   `button[mat-stroked-button]`, `p-button [outlined]`).
 - **Reflow / zoom:** no fixed px widths in dialogs: `max-width: 100%; box-sizing: border-box`,
   `flex-wrap` on rows, `max-height: min(550px, 70vh); overflow-y: auto` on modal bodies. Keep
-  footer buttons reachable at 200% zoom.
+  footer buttons reachable at 200% zoom. Grids at 200%: give the main text column `flex: 1` and
+  narrow fixed action columns instead of large fixed widths; a tooltip on a control inside a cell
+  uses `appendTo="body"` so the grid does not clip it (**FLAG**, root cause inferred).
 - **Text spacing:** rows that clip under user spacing overrides - `<p>` in a fixed-height box,
   `vertical-align` hacks - become `div` + flex centering.
 - **Visually hidden text:** use the class named in `project.srOnlyClass` (`.sr-only`,
@@ -362,6 +407,9 @@ Shared building blocks live in `app/reusables/services/ag-grid-helper.service.ts
   (ClearView: 11 `.language` files, format in the project file). Mirror the neighbouring entries.
 - Wording: no hyphens/symbols ("Read only"), no trailing punctuation tricks except a comma to
   force a pause in an sr-only description; keep the full visible phrase inside the name.
+- Names with a variable part (row number, file name): concatenating in the template
+  (`('button.delete' | translate) + ' ' + (i + 1)`) fixes the English word order. Where the
+  mechanism substitutes placeholders, prefer one string with a placeholder (**FLAG**).
 
 ## I14. Prefer the library's built-in over hand-rolling
 
@@ -372,3 +420,63 @@ usually a **FLAG**, because it changes visuals. Built-in tables per library:
 [SOL](libraries/sol-angular.md#3-built-ins-to-prefer-over-hand-rolling-i14),
 [Material/CDK](libraries/angular-material-cdk.md#cdk-primitives-reuse-instead-of-re-implementing),
 [PrimeNG](libraries/primeng.md), [ng-bootstrap / ngx-bootstrap](libraries/bootstrap-angular.md).
+
+The same applies to hand-added ARIA on a library host: `role="checkbox" [attr.aria-checked]` on a
+checkbox component re-creates what the component already renders. Remove it and use the typed
+inputs (I1).
+
+## I15. Custom single-select widgets as native radio groups
+
+A star rating or other pick-one widget exposed as a slider: rebuild it as native radios.
+```html
+<span id="rating-label">{{ratingLabel}}</span>
+<div role="radiogroup" aria-labelledby="rating-label" (keydown)="onRatingKeydown($event)">
+  <label *ngFor="let o of options"><input type="radio" class="star-input sr-only" formControlName="rating"
+      [value]="o.value" [attr.tabindex]="getTabIndex(o.value)" /><span class="sr-only">{{o.label}}</span>
+    <svg class="star-glyph" aria-hidden="true" focusable="false">...</svg></label>
+</div>
+```
+- Group name: a `<span>` linked by `aria-labelledby` (a `<label for>` cannot name a `div` group).
+  Per-option sr-only text with singular and plural strings; decorative glyph `aria-hidden`.
+- Keyboard needed a follow-up fix: roving tabindex (checked 0, first when none, rest -1), Arrow
+  wrap, Home/End, focus follows the selection, no-op when read only (I8). Hidden input means no
+  visible ring: `.star-input:focus-visible ~ .star-glyph { outline: ... }`.
+
+## I16. No naming attribute on a generic-role element
+
+`aria-label` / `aria-labelledby` on a `div`, `span` or custom-element host with no role is not
+allowed (ARC: "not allowed on generic"); a typed input that the component forwards to such a host
+is the same bug (I1).
+- Visible text already names it (a tab set under the page heading, an overlay message div): remove
+  the attribute.
+- Container that should be a named landmark or group: add the role, `role="region"` or
+  `role="group"`, next to the existing `aria-labelledby`.
+- **FIX** when the element is evidently already named or decorative; otherwise **FLAG**.
+  Detector: `aria-label`/`aria-labelledby` on an element with no `role` in the diff.
+
+## I17. No tabindex on a library host that wraps a focusable control
+
+`tabindex="0"` on the host of a library control that renders its own focusable input or button
+(seen with dropdown, date picker and time picker hosts) adds a stop on the host before the real
+control. **FIX:** remove it. A positive `tabindex` on such a host is removed too, not changed
+to `0`. The I8 `role="button" tabindex="0"` advice is for plain elements you own.
+Detector: `<sol-[a-z-]+[^>]*\btabindex=`; confirm in the library file that the component wraps a
+focusable control, otherwise ASK.
+
+## Legacy `@niceltd/sol` 16.x (seen in practice, not verified against typings)
+
+Seen in apps on legacy `@niceltd/sol` 16.x, not `@niceltd/sol-angular`. Do not assume the same
+input names exist in sol-angular; check the library file. Each item is a **FLAG**.
+- `sol-numeric-selector` with `[label]` and a same-text `[ariaLabel]` was read twice by JAWS;
+  removing `[ariaLabel]` fixed it (I1).
+- `sol-tabs [ariaLabel]` was reported landing on the generic `mat-tab-group` host and was removed (I16).
+- Clickable `sol-icon`: `[iconClick]` plus `[ariaLabel]` renders a real button; plain `(click)` is
+  mouse only. A separate fix swapped `sol-icon [iconClick]` for `sol-button` so Dragon could find it (I8).
+- `sol-modal` Escape (with Angular Material 16): Esc closed nothing until `[allowEscape]="true"` was
+  on the modal template (passing it only in the open config did not work) and the open config had
+  `panelClass: 'mat-mdc-dialog-panel'`, a marker class sol-modal's Escape handler checks and
+  Material 16 did not add. Keep the explanatory comment; may be obsolete after Material 17 (I6).
+- `sol-numeric-selector` Home/End did not jump to min/max; the app added `(keydown.home)` /
+  `(keydown.end)` on the host with `preventDefault()`. Read the limits from the same source as
+  `[min]`/`[max]`, not hard-coded copies (I8, I14).
+- Host `tabindex="0"` removed from `sol-dropdown`, `sol-date-picker`, `sol-time-picker` (I17).

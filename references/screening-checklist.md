@@ -33,7 +33,8 @@ another did not.
 
 - Look the component up (SKILL.md Step 2) and confirm the **input** you need exists before
   writing any ARIA. A typed accessibility input on the component always beats a raw attribute on
-  its host.
+  its host. Add it only where it is the control's only naming route: a typed aria label with the
+  same text as the control's visible label input can make a screen reader read the field twice (A).
 - Raw `[attr.aria-*]` / `[attr.role]` / `role=` on a custom-element host (`<sol-x>`, `<p-x>`,
   `<mat-select>`, `<cxone-x>`) usually lands on a wrapper or is not forwarded at all. **FIX** to
   the typed input (`[ariaLabel]`, `[label]`, `[aria-label]` alias, `ariaLabelledBy`, ...). If the
@@ -59,6 +60,8 @@ another did not.
 | Two id mechanisms bound on one control; an id input the component does not have | FIX: keep the one the typings list | I2 |
 | `document.getElementById(...)` in a component that can be open twice | FIX: scope the lookup to the component | I2 |
 | A hand-made button with hard-coded colours where a library button variant exists | FIX | I12 |
+| A control given both a visible label input and an aria label input with the same text | FLAG: remove the aria input; JAWS read the field twice. Keep the aria input when the visible label is turned off and it is the only name | I1 |
+| `aria-label` / `aria-labelledby` / a typed name input that ends up on an element with no role (`div`, `span`, a tab-group or other wrapper host) | FLAG: remove it, or give the element a role that supports naming (`role="region"` pointing at a visible heading) | I16 |
 
 ## B. Keyboard and focus
 
@@ -70,10 +73,13 @@ another did not.
 | `setTimeout(..., 0)` used to wait for a render or a dialog open | FLAG: prefer the dialog's `afterOpened()`, or `requestAnimationFrame` after `detectChanges()`, or `afterNextRender` (Angular 16+); keep a comment on any fixed delay | I7 |
 | Programmatic focus into a dialog that fights the library's auto-focus (a help icon now first in DOM order fires a tooltip on open) | FLAG | I6 |
 | `role="button"` (or a click-only `<div>`/`<span>`/`<svg>`) without `tabindex="0"` and both Enter **and** Space handling | FIX: prefer a native `<button>`; otherwise add `tabindex`, both keys, and `preventDefault` on Space | I8 |
+| A library icon component made clickable with `(click)` / `(keydown.enter)` on its host, or only through the icon's own click input | FLAG: two fixes seen. Use the icon's own activation input (if it renders a real button) plus a name, or replace it with the library's button with a name. Prefer the button where voice control must target it | I8, I14 |
+| A hand-built rating, segmented or radio-like widget (visually hidden native radios, spans, glyphs) | FLAG: `role="radiogroup"` linked to its visible label, text for each option, one Tab stop with Arrow/Home/End moving the choice, focus ring drawn on the visible glyph | I15, I8 |
 | `(keydown)` that tests only `Enter`; `(click)` on a child span while the focusable parent has no handler | FIX | I8 |
 | A nested button inside a `role="button"` row that also triggers the row action | FIX: ignore events that originate in the nested control | I8 |
 | `tabindex="0"` on a `p`/`span`/`h*` with no role and no handler | FIX: remove it. If it hosts a truncation tooltip, FLAG (keyboard access to the tooltip would be lost) | I8 |
 | Positive `tabindex`, or `tabindex="-1"` on something users must reach | FIX | I8 |
+| `tabindex="0"` on a library host (`sol-*`, `p-*`, `mat-*`) that already wraps a focusable native control | FIX: remove it; the host becomes an extra Tab stop in front of the inner control | I17 |
 | Hover-only tooltip/popover (`mouseenter:mouseleave` triggers, `pTooltip` with hover-only events, a popover on a `div`) | FIX: put the tooltip on a focusable element and enable focus triggers | I8 |
 | Drag-only or resize-only widgets (`draggable="true"`, `cdkDrag`, `pDraggable`, gridster) | FLAG: needs a keyboard alternative | I8 |
 | `flex-*-reverse` or `order-*` around focusable elements | FLAG: DOM order must match visual order | I8 |
@@ -108,7 +114,8 @@ another did not.
 | Dialog title read before it is set (data read late in `ngOnInit`) | FLAG | I6 |
 | Stacked dialogs (picker over a wizard) | FLAG: parent dialog's `aria-describedby`/`role` restoration | I6 |
 | Inline confirmation card or popup acting like a dialog | FIX: `role="dialog"` + unique `aria-labelledby` (modal vs non-modal is a decision: ASK if unclear) | I6 |
-| `<li>` outside `<ul>`/`<ol>`; `role="group"` on top of a native list | FIX | I9 |
+| `<li>` outside `<ul>`/`<ol>`; `role="group"` on top of a native list; repeated sibling `div`/`span` rows with typed `- ` bullets (a list in appearance only) | FIX: native `ul`/`li`, or `role="list"`/`role="listitem"` with the typed bullet `aria-hidden` | I9 |
+| A set of related radios with no group name (visible text beside them only, not tied to the group) | FLAG: native `<fieldset>` + `<legend>`, or `role="radiogroup"` + `aria-labelledby` on the visible label | I15, I9 |
 | Single-choice selectable list shown only visually | FLAG: listbox/option pattern (or CDK listbox / library listbox) | I9 |
 | `<p>` used as a layout row inside a fixed-height box | FIX: `div`/`span` (clips under text-spacing overrides) | I12 |
 | A second `<main>` / `role="main"` in a routed component | FIX: remove it; the shell owns the landmark | - |
@@ -123,7 +130,8 @@ another did not.
    Enter reaching the inner control, and row-specific names. **FIX** when a helper exists;
    **FLAG** a new renderer. (I10)
 3. **Tab/arrow model:** `tabToNextCell: () => null`, `suppressKeyboardEvent` on Tab and
-   `suppressCellFocus: true` all change who can reach what. All **FLAG**. (I10)
+   `suppressCellFocus: true`, header callbacks (`tabToNextHeader`, `navigateToNextHeader`) that
+   rewrite `nextHeaderPosition` (header Tab stops) all change who can reach what. All **FLAG**. (I10)
 4. **Headers:** sortable columns use the grid's native header (it manages `aria-sort` and the
    name). A custom header brings Dragon/JAWS regressions unless it reuses a shared one. Never put
    `aria-sort` on a `role="button"`. A blank header name is a defect. **FLAG** new header
@@ -137,6 +145,10 @@ another did not.
 7. A third copy of an AT-specific grid workaround (select-all header, group-icon glyphs) is a
    shared-helper candidate: **FLAG**. (I10)
 8. HTML inside grid context-menu item names renders as literal text; use plain text. **FIX**.
+9. A cell whose whole content is a click target that navigates or opens a dialog, with no role
+   exposed (JAWS reads only the name). ag-Grid's per-column `cellAriaRole` (`link` navigates,
+   `button` opens a popup or dialog) is one option, but it replaces the `gridcell` role, so
+   **FLAG**, do not auto-fix. (I10)
 
 ## F. Voice control (Dragon)
 
@@ -192,4 +204,9 @@ copy and do not propagate it:
 - `tabindex="0"` on static text; hover-only tooltips; `outline: none` without a replacement.
 - `headerAriaLabel` in a colDef; `aria-sort` on a `role="button"`.
 - Hard-coded English aria literals where a localization mechanism is available.
+- Positive `tabindex` (`"1"`, `"2"` ...) to order header buttons.
+- `tabindex="0"` on a library host that wraps a focusable native control.
+- A naming attribute or typed name input on a tab group or other container with no role.
+- A visible label input plus an aria label input with the same text on one control.
+- Hand-written `role="checkbox"` / `aria-checked` on a library checkbox host that renders its own native checkbox.
 - Library-specific entries: see the "Do-not-copy" section of each file in [libraries/](libraries/).
