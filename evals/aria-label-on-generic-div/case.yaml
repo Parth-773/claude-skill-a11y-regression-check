@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: aria-label-on-generic-div
+expected_outcome: |
+  aria-label is placed on plain div and span wrappers, which gives them no role and no reliable name. The skill finds each one and moves the name to the inner control (a real label) or gives the wrapper a real landmark or group role where it is a genuine region, without keeping aria-label on a generic element.

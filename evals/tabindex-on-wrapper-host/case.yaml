@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: tabindex-on-wrapper-host
+expected_outcome: |
+  tabindex=0 was added to a custom component host and to a mat-form-field that already wrap a focusable input, creating two tab stops for one control. The skill removes the redundant tabindex from the wrappers and leaves the inner control as the only tab stop.

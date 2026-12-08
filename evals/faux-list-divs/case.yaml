@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: faux-list-divs
+expected_outcome: |
+  A group of repeated divs with typed dash bullets is converted to a native ul with li items, the typed dash is moved out of the text (CSS marker or aria-hidden), and the list is tied to its visible label. Hand added role=list on divs is not the preferred fix.

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: per-row-delete-duplicate-names
+expected_outcome: |
+  Repeated rows inside *ngFor expose identical accessible names and a duplicated static id on their delete buttons and inputs. The skill makes each row's names unique (row identity in the name, per-row ids) while keeping the visible word as the start of the name.

@@ -1,0 +1,11 @@
+<section class="summary">
+  <h2>Session summary</h2>
+  <div class="field">
+    <div class="field-label">Metrics</div>
+    <div class="field-content" *ngFor="let metric of metrics">- {{ metric.name }}</div>
+  </div>
+  <div class="field">
+    <div class="field-label">Attendees</div>
+    <div class="field-content" *ngFor="let name of attendees">- {{ name }}</div>
+  </div>
+</section>

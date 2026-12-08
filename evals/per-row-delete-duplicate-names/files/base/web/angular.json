@@ -1,0 +1,1 @@
+{ "version": 1, "projects": { "demo": { "projectType": "application", "root": "", "sourceRoot": "src", "prefix": "app" } } }
