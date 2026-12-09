@@ -1,0 +1,8 @@
+<div class="toolbar">
+  <app-search-box tabindex="0" (search)="onSearch($event)"></app-search-box>
+
+  <mat-form-field tabindex="0" appearance="outline">
+    <mat-label>Owner</mat-label>
+    <input matInput [(ngModel)]="owner" />
+  </mat-form-field>
+</div>

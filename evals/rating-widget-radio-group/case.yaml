@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: rating-widget-radio-group
+expected_outcome: |
+  A rating built from clickable spans is replaced by (or rebuilt as) a real radio group: a named group, one named option per value, and arrow key selection. The skill reports it and edits the files; it does not merely bolt tabindex and role=button onto the spans.

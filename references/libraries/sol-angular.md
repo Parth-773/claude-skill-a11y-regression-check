@@ -72,6 +72,24 @@ changed**. Prefer the 1.209 behaviour when that version, or a later one, is inst
 | `sol-button` | public `setFocus()` focuses the inner native button (no `querySelector('button')` needed) |
 | `sol-dropdown` | `[ariaLabel]` is in the manifest too; without `[label]`/`[ariaLabel]` it is named by a generic default translation |
 
+### 2b. Legacy @niceltd/sol 16.x observations (not verified against typings)
+
+Seen in practice at `@niceltd/sol` 16.x (16.138 to 16.318, with Angular 17, Material 16 or 17,
+ag-Grid 31), not verified against typings. Each row comes from a human-authored merged fix;
+none was confirmed with a screen reader. Leads for projects still on legacy `@niceltd/sol` only:
+confirm in the installed typings first. Do not apply them to `@niceltd/sol-angular`, and do not
+assume the same input names exist there.
+
+| Component | Seen at @niceltd/sol 16.x | What to do |
+|---|---|---|
+| any `sol-*` host | the section 2 rule held here too (16.318.0): raw `role` / `[attr.aria-*]` on the host was removed in favour of the typed input | FIX: typed input |
+| `sol-checkbox` | 16.318.0: host carried `role="checkbox"`, `[attr.aria-checked]`, `[attr.aria-label]` next to its own native checkbox; JAWS read name, role and state twice; a checker flag (focusable control inside a role with presentational children) fits the same markup | FIX: drop all three; name via `[ariaLabel]` |
+| `sol-numeric-selector` | ^16.224.0: `[ariaLabel]` with the same text as `[label]` made JAWS read the field twice; the fix removed `[ariaLabel]` | FLAG a same-text `[ariaLabel]` next to `[label]`; keep `[label]` |
+| `sol-numeric-selector` (spinbutton) | ^16.224.0: Home/End did not jump to min/max; the fix added host `(keydown.home)` / `(keydown.end)` handlers (`preventDefault`, set the model to min/max) | FLAG a spinbutton with no Home/End; documented workaround, prefer a library fix; take the limits from the same source as `[min]`/`[max]` |
+| `sol-dropdown`, `sol-date-picker`, `sol-time-picker`, `sol-numeric-selector` | 16.138 to 16.318: `tabindex="0"` on the host put a tab stop on the wrapper before the inner control; two fixes removed it (internals not seen; one fix needed a further focus change) | FLAG `tabindex="0"` on these hosts (I17); remove once the host is confirmed to wrap a native control; a positive tabindex stays I8 |
+| `sol-icon` (clickable) | `(click)` / `(keydown.enter)` alone was mouse only. 16.318.0: `[iconClick]` + `[ariaLabel]` made it operable by Enter and Space. ^16.224.0: an `[iconClick]` icon was still not usable by voice control and was replaced by `<sol-button variant="tertiary" [ariaLabel]>` | FLAG: prefer `sol-button`; `[iconClick]` + `[ariaLabel]` only where a button is not possible; never `(click)` alone |
+| `sol-modal` (Esc) | ^16.138.0 with Material 16: Esc closed the dialog only with `[allowEscape]="true"` on the `<sol-modal>` template plus `panelClass: 'mat-mdc-dialog-panel'` in the open config, a marker the sol-modal Escape handler checks (per code comment; Material 16 did not add it). `allowEscape` in the open config alone was dropped | FLAG a modal that must close on Esc: check both; documented exception, not a pattern; re-test after a Material upgrade |
+
 ## 3. Built-ins to prefer over hand-rolling (I14)
 
 | Hand-rolled | SOL built-in | Note |

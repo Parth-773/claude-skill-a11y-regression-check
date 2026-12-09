@@ -22,6 +22,7 @@ override what you set.
 | `headerName` | blank headers are announced as bare positions; voice control cannot target them | every column, including action columns, gets a visible localized name |
 | `getLocaleText` / `localeText` | built-in strings (filters, pagination, aria labels) | localize through these, not DOM edits |
 | `rowSelection` | exposes a "selected" state; header select-all checkbox needs a name | drop it where nothing reads the selection |
+| `tabToNextHeader` / `navigateToNextHeader` | returning `params.nextHeaderPosition` stops on every header, including ones with no action. Seen at 31.0.x (not typings-verified): a callback that skips non-sortable headers, shipped together with turning sorting on for data columns | **FLAG** any override: confirm no header that needs focus (sort, filter, menu) is skipped |
 
 ## Custom renderers and headers
 
@@ -37,6 +38,13 @@ override what you set.
   must keep `aria-expanded`.
 - Focus styling: ag-Grid themes use `--ag-range-selection-border-color`,
   `--ag-input-focus-box-shadow` and related variables. Do not strip outlines inside the grid.
+  Cells clip what is drawn outside them (seen at 31.0.x, not typings-verified): a renderer
+  button as tall as the row loses part of its ring. Make the button shorter than the row and
+  draw the ring inside it (negative `outline-offset`, theme tokens).
+- Custom no-rows overlay: the grid recreates the overlay component on each show, so a live
+  region in its markup was replaced by `LiveAnnouncer.announce(message, 'polite')` in `agInit`
+  (seen at 31.0.x, not typings-verified; no screen reader result). See I3. **FLAG** an
+  overlay whose message is only static text.
 
 ## Do-not-copy
 

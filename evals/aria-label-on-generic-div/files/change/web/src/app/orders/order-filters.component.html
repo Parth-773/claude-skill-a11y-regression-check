@@ -1,0 +1,13 @@
+<div class="filters" aria-label="Order filters">
+  <div class="search-wrap" aria-label="Search orders">
+    <input type="text" class="search-input" placeholder="Search" [(ngModel)]="query" />
+  </div>
+  <div class="status-wrap" aria-label="Order status">
+    <select class="status-select" [(ngModel)]="status">
+      <option value="all">All</option>
+      <option value="open">Open</option>
+      <option value="closed">Closed</option>
+    </select>
+  </div>
+  <span class="count-badge" aria-label="{{ count }} orders found">{{ count }}</span>
+</div>

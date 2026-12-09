@@ -1,0 +1,12 @@
+<header class="session-header">
+  <h1>Session details</h1>
+  <div class="actions">
+    <button mat-stroked-button type="button" tabindex="1" (click)="close()">Close</button>
+    <button mat-stroked-button type="button" tabindex="2" [matMenuTriggerFor]="moreMenu">More actions</button>
+    <button mat-stroked-button type="button" tabindex="3" (click)="edit()">Edit</button>
+    <button mat-flat-button type="button" tabindex="4" color="primary" (click)="send()">Send to agent</button>
+  </div>
+  <mat-menu #moreMenu="matMenu">
+    <button mat-menu-item type="button" (click)="duplicate()">Duplicate</button>
+  </mat-menu>
+</header>

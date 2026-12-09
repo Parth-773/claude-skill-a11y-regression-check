@@ -1,0 +1,19 @@
+<ul class="recipients">
+  <li *ngFor="let r of recipients; let i = index" class="row">
+    <input
+      id="recipient-email"
+      type="email"
+      aria-label="Email"
+      [(ngModel)]="r.email"
+    />
+    <button
+      mat-icon-button
+      id="delete-btn"
+      type="button"
+      aria-label="Delete"
+      (click)="remove(i)"
+    >
+      <mat-icon>delete</mat-icon>
+    </button>
+  </li>
+</ul>

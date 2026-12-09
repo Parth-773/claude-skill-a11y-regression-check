@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: positive-tabindex-header-buttons
+expected_outcome: |
+  Positive tabindex values (1 to 4) on the header action buttons are removed so focus follows natural DOM order. The skill finds all of them, does not replace them with other positive values, and does not need to touch the buttons' names.
