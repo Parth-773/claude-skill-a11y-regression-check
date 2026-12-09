@@ -61,7 +61,7 @@ another did not.
 | `document.getElementById(...)` in a component that can be open twice | FIX: scope the lookup to the component | I2 |
 | A hand-made button with hard-coded colours where a library button variant exists | FIX | I12 |
 | A control given both a visible label input and an aria label input with the same text | FLAG: remove the aria input; JAWS read the field twice. Keep the aria input when the visible label is turned off and it is the only name | I1 |
-| `aria-label` / `aria-labelledby` / a typed name input that ends up on an element with no role (`div`, `span`, a tab-group or other wrapper host) | FLAG: remove it, or give the element a role that supports naming (`role="region"` pointing at a visible heading) | I16 |
+| `aria-label` / `aria-labelledby` / a typed name input that ends up on an element with no role (`div`, `span`, a tab-group or other wrapper host) | FIX when visible text or an inner control already names it, the value can become real text (a count badge), or the element is a wrapper around one control: move the name to the inner control or into text, or remove it. FLAG when it is unclear what the element is for: give it a role that supports naming (`role="region"` pointing at a visible heading) or remove it | I16 |
 
 ## B. Keyboard and focus
 
@@ -74,7 +74,7 @@ another did not.
 | Programmatic focus into a dialog that fights the library's auto-focus (a help icon now first in DOM order fires a tooltip on open) | FLAG | I6 |
 | `role="button"` (or a click-only `<div>`/`<span>`/`<svg>`) without `tabindex="0"` and both Enter **and** Space handling | FIX: prefer a native `<button>`; otherwise add `tabindex`, both keys, and `preventDefault` on Space | I8 |
 | A library icon component made clickable with `(click)` / `(keydown.enter)` on its host, or only through the icon's own click input | FLAG: two fixes seen. Use the icon's own activation input (if it renders a real button) plus a name, or replace it with the library's button with a name. Prefer the button where voice control must target it | I8, I14 |
-| A hand-built rating, segmented or radio-like widget (visually hidden native radios, spans, glyphs) | FLAG: `role="radiogroup"` linked to its visible label, text for each option, one Tab stop with Arrow/Home/End moving the choice, focus ring drawn on the visible glyph | I15, I8 |
+| A hand-built rating, segmented or radio-like widget (visually hidden native radios, spans, glyphs) | FIX when the widget is new or changed in the diff, is plain markup you own (spans, divs, glyphs) and has no library control to use: rebuild it with the I15 recipe. FLAG when it is in code the diff did not touch, wraps a library control, or its behaviour is unclear. Recipe: `role="radiogroup"` linked to its visible label, text for each option, one Tab stop with Arrow/Home/End moving the choice, focus ring drawn on the visible glyph | I15, I8 |
 | `(keydown)` that tests only `Enter`; `(click)` on a child span while the focusable parent has no handler | FIX | I8 |
 | A nested button inside a `role="button"` row that also triggers the row action | FIX: ignore events that originate in the nested control | I8 |
 | `tabindex="0"` on a `p`/`span`/`h*` with no role and no handler | FIX: remove it. If it hosts a truncation tooltip, FLAG (keyboard access to the tooltip would be lost) | I8 |

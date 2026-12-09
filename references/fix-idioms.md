@@ -428,6 +428,8 @@ inputs (I1).
 ## I15. Custom single-select widgets as native radio groups
 
 A star rating or other pick-one widget exposed as a slider: rebuild it as native radios.
+**FIX** when the widget is new or changed in the diff and is plain markup you own; **FLAG** when
+it sits in untouched code or wraps a library control (checklist B).
 ```html
 <span id="rating-label">{{ratingLabel}}</span>
 <div role="radiogroup" aria-labelledby="rating-label" (keydown)="onRatingKeydown($event)">
@@ -451,7 +453,12 @@ is the same bug (I1).
   the attribute.
 - Container that should be a named landmark or group: add the role, `role="region"` or
   `role="group"`, next to the existing `aria-labelledby`.
-- **FIX** when the element is evidently already named or decorative; otherwise **FLAG**.
+- Name carries content on a plain `span` (a count badge): make it real text. Keep what sighted
+  users see unchanged: show the original value and put the extra words in sr-only text.
+- Wrapper around a single control: put the name on the control (`<label for>` or its own
+  `aria-label`), then drop it from the wrapper.
+- **FIX** in the three cases above and when the element is evidently already named or decorative;
+  otherwise **FLAG**.
   Detector: `aria-label`/`aria-labelledby` on an element with no `role` in the diff.
 
 ## I17. No tabindex on a library host that wraps a focusable control
